@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pkl
+mlruns/
+mlflow.db
+reports/
+data/consommation_2026.csv

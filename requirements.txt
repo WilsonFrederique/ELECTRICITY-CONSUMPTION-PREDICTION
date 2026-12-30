@@ -1,0 +1,12 @@
+pandas<3.1
+numpy
+matplotlib
+scikit-learn
+mlflow
+joblib
+dvc
+fastapi
+uvicorn
+httpx
+pytest
+evidently
