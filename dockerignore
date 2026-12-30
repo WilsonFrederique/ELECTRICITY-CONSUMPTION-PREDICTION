@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pkl
+mlruns/
+mlflow.db
+data/
+notebooks/
+.git/
+.dvc/
+.github/
