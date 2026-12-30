@@ -1,0 +1,53 @@
+name: CI - Tests
+
+# Ce workflow se déclenche à chaque push ou pull request vers la branche main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    # La machine virtuelle fournie gratuitement par GitHub (Linux, vierge à chaque run).
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupère le code du dépôt sur cette machine vierge.
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      # 2. Installe Python (même version que celle utilisée en local, idéalement).
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3. Installe toutes les dépendances du projet.
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      # 4. IMPORTANT : les données ne sont pas versionnées par Git (DVC s'en
+      # occupe, et son cache n'est pas sur cette machine vierge). On les
+      # régénère ici (seed fixé = résultat identique à chaque fois).
+      - name: Générer les données
+        run: python src/generate_data.py
+
+      # 5. IMPORTANT : model.pkl n'est pas non plus versionné (voir .gitignore),
+      # donc on le régénère ici avant de tester l'API, sinon les tests
+      # plantent au chargement du modèle (fichier introuvable).
+      - name: Entraîner le modèle
+        run: python src/train.py
+
+      # 5bis. Réentraînement sur les nouvelles données : si le modèle v2 est meilleur, il
+      # remplace model.pkl. Les tests ci-dessous valident donc le modèle qui sera déployé.
+      - name: Réentraîner le modèle
+        run: python src/retrain.py
+
+      # 6. Lance les tests automatisés.
+      - name: Lancer les tests
+        run: python -m pytest src/test_main.py -v
+
+      # 7. Vérifie que l'image Docker se construit sans erreur.
+      - name: Construire l'image Docker
+        run: docker build -t electricity-api .
